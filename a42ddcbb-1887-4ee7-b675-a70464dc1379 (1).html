@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turbo Karts - Sistema de Reservas</title>
+    <meta name="description" content="Sistema de gestión de reservas para Turbo Karts">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#001F3F",    // Navy Blue
+                        secondary: "#2ECC40",  // Lime Green
+                        accent: "#10b981",
+                        dark: "#1a1a1a",       // Dark Gray
+                        light: "#f8f9fa"       // Light Gray
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .navy-gradient {
+            background: linear-gradient(135deg, #001F3F 0%, #003366 100%);
+        }
+        .btn-primary {
+            background-color: #001F3F;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #003366;
+        }
+        .btn-secondary {
+            background-color: #2ECC40;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #25a336;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+    <header class="navy-gradient shadow-md">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-car text-secondary text-2xl"></i>
+                    <h1 class="text-2xl font-bold text-white">Turbo Karts</h1>
+                </div>
+                <nav>
+                    <ul class="flex space-x-6">
+                        <li><a href="#" class="text-white hover:text-secondary transition" onclick="showSection('reservations')">Reservas</a></li>
+                        <li><a href="#" class="text-white hover:text-secondary transition" onclick="showSection('new-reservation')">Nueva Reserva</a></li>
+                        <li><a href="#" class="text-white hover:text-secondary transition" onclick="showSection('calendar')">Calendario</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Reservations Section -->
+        <section id="reservations" class="mb-12">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">Reservas Actuales</h2>
+                <span class="bg-secondary text-white text-xs font-medium px-2.5 py-0.5 rounded">Turbo Karts</span>
+            </div>
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Fecha</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Hora</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Encargado</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Pilotos</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Total</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservations-list" class="bg-white divide-y divide-gray-200">
+                        <!-- Reservations will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- New Reservation Section -->
+        <section id="new-reservation" class="mb-12">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">Nueva Reserva</h2>
+                <span class="bg-secondary text-white text-xs font-medium px-2.5 py-0.5 rounded">$7 por piloto</span>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <form id="reservation-form" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="date" class="block text-sm font-medium text-gray-700">Fecha</label>
+                            <input type="date" id="date" name="date" min="" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm" required>
+                        </div>
+                        <div>
+                            <label for="time" class="block text-sm font-medium text-gray-700">Hora</label>
+                            <select id="time" name="time" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm" required>
+                                <option value="">Seleccione una hora</option>
+                                <!-- Time slots will be populated by JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-700">Nombre del Encargado</label>
+                            <input type="text" id="name" name="name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm" required>
+                        </div>
+                        <div>
+                            <label for="id-number" class="block text-sm font-medium text-gray-700">Cédula</label>
+                            <input type="text" id="id-number" name="id-number" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-700">Teléfono Celular</label>
+                            <input type="tel" id="phone" name="phone" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm" required>
+                        </div>
+                        <div>
+                            <label for="drivers" class="block text-sm font-medium text-gray-700">Número de Pilotos</label>
+                            <input type="number" id="drivers" name="drivers" min="1" value="1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="deposit" class="block text-sm font-medium text-gray-700">Depósito ($7 por piloto)</label>
+                        <div class="mt-1 relative rounded-md shadow-sm">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-gray-500 sm:text-sm">$</span>
+                            </div>
+                            <input type="number" id="deposit" name="deposit" class="focus:ring-primary focus:border-primary block w-full pl-7 pr-12 sm:text-sm border-gray-300 rounded-md" placeholder="0.00" readonly>
+                            <div class="absolute inset-y-0 right-0 flex items-center">
+                                <span class="text-gray-500 sm:text-sm" id="price-helper">Total: $7</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-medium py-2 px-4 rounded-md transition duration-150 ease-in-out">
+                            <i class="fas fa-check-circle mr-2"></i> Confirmar Reserva
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Calendar Section -->
+        <section id="calendar" class="mb-12">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">Calendario de Reservas</h2>
+                <span class="bg-primary text-white text-xs font-medium px-2.5 py-0.5 rounded">Turbo Karts</span>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div id="calendar-view" class="grid grid-cols-7 gap-2">
+                    <!-- Calendar will be generated here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="navy-gradient text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-car text-secondary text-2xl"></i>
+                        <h2 class="text-xl font-bold">Turbo Karts</h2>
+                    </div>
+                    <p class="text-gray-300">Horario: 9:00 AM - 6:00 PM</p>
+                    <p class="text-gray-300">Valor por piloto: $7</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-300 hover:text-secondary transition"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-gray-300 hover:text-secondary transition"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-gray-300 hover:text-secondary transition"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="mt-6 text-center text-gray-300 text-sm">
+                <p>&copy; 2023 Turbo Karts. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Business configuration
+        const BUSINESS_HOURS = {
+            start: 9, // 9 AM
+            end: 18   // 6 PM
+        };
+        const PRICE_PER_DRIVER = 7;
+
+        // Sample data for existing reservations
+        let reservations = [
+            {
+                id: 1,
+                date: "2023-11-15",
+                time: "14:00",
+                name: "Juan Pérez",
+                idNumber: "123456789",
+                phone: "555-1234",
+                drivers: 4,
+                deposit: 28,
+                status: "confirmed"
+            },
+            {
+                id: 2,
+                date: "2023-11-16",
+                time: "11:00",
+                name: "María Gómez",
+                idNumber: "987654321",
+                phone: "555-5678",
+                drivers: 2,
+                deposit: 14,
+                status: "confirmed"
+            }
+        ];
+
+        // DOM elements
+        const dateInput = document.getElementById('date');
+        const timeSelect = document.getElementById('time');
+        const driversInput = document.getElementById('drivers');
+        const depositInput = document.getElementById('deposit');
+        const priceHelper = document.getElementById('price-helper');
+        const reservationsList = document.getElementById('reservations-list');
+        const calendarView = document.getElementById('calendar-view');
+        const reservationForm = document.getElementById('reservation-form');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+            
+            // Generate time slots
+            generateTimeSlots();
+            
+            // Load existing reservations
+            loadReservations();
+            
+            // Generate calendar
+            generateCalendar();
+            
+            // Set up event listeners
+            setupEventListeners();
+        });
+
+        // Generate available time slots (every hour from 9AM to 6PM)
+        function generateTimeSlots() {
+            timeSelect.innerHTML = '<option value="">Seleccione una hora</option>';
+            
+            for (let hour = BUSINESS_HOURS.start; hour < BUSINESS_HOURS.end; hour++) {
+                const timeString = `${hour.toString().padStart(2, '0')}:00`;
+                const option = document.createElement('option');
+                option.value = timeString;
+                option.textContent = timeString;
+                timeSelect.appendChild(option);
+            }
+        }
+
+        // Calculate deposit based on number of drivers
+        function calculateDeposit() {
+            const drivers = parseInt(driversInput.value) || 0;
+            const total = drivers * PRICE_PER_DRIVER;
+            depositInput.value = total;
+            priceHelper.textContent = `Total: $${total}`;
+        }
+
+        // Load existing reservations into the table
+        function loadReservations() {
+            reservationsList.innerHTML = '';
+            
+            reservations.forEach(reservation => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${formatDate(reservation.date)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${reservation.time}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${reservation.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${reservation.drivers}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${reservation.deposit}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <button onclick="cancelReservation(${reservation.id})" class="text-red-600 hover:text-red-900">Cancelar</button>
+                    </td>
+                `;
+                reservationsList.appendChild(row);
+            });
+        }
+
+        // Generate calendar view
+        function generateCalendar() {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            
+            // Get first and last day of month
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            
+            // Clear calendar
+            calendarView.innerHTML = '';
+            
+            // Add day headers
+            const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            days.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'font-semibold text-center py-2 text-primary';
+                dayHeader.textContent = day;
+                calendarView.appendChild(dayHeader);
+            });
+            
+            // Add empty cells for days before the first day of month
+            for (let i = 0; i < firstDay.getDay(); i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'h-12';
+                calendarView.appendChild(emptyCell);
+            }
+            
+            // Add days of month
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const dateStr = `${currentYear}-${(currentMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+                const dayCell = document.createElement('div');
+                dayCell.className = 'border p-1 h-12 overflow-y-auto';
+                
+                // Add day number
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'text-sm font-medium';
+                dayNumber.textContent = day;
+                dayCell.appendChild(dayNumber);
+                
+                // Add reservations for this day
+                const dayReservations = reservations.filter(r => r.date === dateStr);
+                dayReservations.forEach(res => {
+                    const resElement = document.createElement('div');
+                    resElement.className = 'text-xs truncate bg-secondary bg-opacity-20 text-secondary rounded px-1 mb-1';
+                    resElement.textContent = `${res.time} - ${res.name}`;
+                    dayCell.appendChild(resElement);
+                });
+                
+                calendarView.appendChild(dayCell);
+            }
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+
+        // Show specific section
+        function showSection(sectionId) {
+            document.querySelectorAll('main > section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionId).style.display = 'block';
+        }
+
+        // Cancel a reservation
+        function cancelReservation(reservationId) {
+            if (confirm('¿Está seguro que desea cancelar esta reserva?')) {
+                reservations = reservations.filter(r => r.id !== reservationId);
+                loadReservations();
+                generateCalendar();
+            }
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Calculate deposit when number of drivers changes
+            driversInput.addEventListener('input', calculateDeposit);
+            
+            // Handle form submission
+            reservationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newReservation = {
+                    id: reservations.length > 0 ? Math.max(...reservations.map(r => r.id)) + 1 : 1,
+                    date: dateInput.value,
+                    time: timeSelect.value,
+                    name: document.getElementById('name').value,
+                    idNumber: document.getElementById('id-number').value,
+                    phone: document.getElementById('phone').value,
+                    drivers: parseInt(driversInput.value),
+                    deposit: parseInt(depositInput.value),
+                    status: "confirmed"
+                };
+                
+                reservations.push(newReservation);
+                loadReservations();
+                generateCalendar();
+                reservationForm.reset();
+                calculateDeposit();
+                
+                alert('Reserva confirmada exitosamente!');
+            });
+            
+            // Show reservations section by default
+            showSection('reservations');
+        }
+    </script>
+</body>
+</html>
